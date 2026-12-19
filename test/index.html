@@ -189,9 +189,9 @@ ${Object.entries(by).map(([k,[a,b]])=>`${SEC[k]}: ${a}/${b}`).join(" | ")}
   <div class="score"><div class="ring" style="--p:${p};--c:${pass?"var(--ok)":"var(--bad)"}"><div><span><b>${AR(p)}٪</b><br><small>${AR(ok)} من ${AR(n)}</small></span></div></div>
   <div><p class="verdict" style="color:${pass?"var(--ok)":"var(--bad)"}">${pass?"ناجح، أحسنت":"لم تجتز هذه المرة"}</p><p class="mut">${esc(SETS[set].t)} · ${AR(mins)} دقيقة · درجة النجاح ${AR(PASS)}٪</p></div></div>
   <div class="bars">${Object.entries(by).map(([k,[a,b]])=>`<div class="bar"><div class="t"><span>${SEC[k]}</span><span>${AR(a)} من ${AR(b)}</span></div><div class="k"><i style="width:${a/b*100}%"></i></div></div>`).join("")}</div>
-  <p style="margin-top:18px"><b>أرسل نتيجتك للمدرب:</b> اضغط «انسخ النتيجة» ثم الصقها في رسالة، أو التقط صورة للشاشة.</p>
+  <p style="margin-top:18px"><b>أرسل نتيجتك للمدرب:</b> اضغط «أرسل عبر واتساب» واختر المدرب، أو انسخ النتيجة والصقها في رسالة.</p>
   <div class="copy" id="cp">${esc(txt)}</div>
-  <div class="row"><button class="btn" type="button" id="cb">انسخ النتيجة</button><button class="btn ghost" type="button" id="ag">محاولة جديدة</button><span class="mut" id="cm" aria-live="polite"></span></div>
+  <div class="row"><a class="btn" style="text-decoration:none;background:#25D366;color:#fff" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">أرسل عبر واتساب</a><button class="btn" type="button" id="cb">انسخ النتيجة</button><button class="btn ghost" type="button" id="ag">محاولة جديدة</button><span class="mut" id="cm" aria-live="polite"></span></div>
   <details ${pass?"":"open"}><summary>راجع إجاباتك (${AR(n-ok)} خطأ)</summary>
   ${qs.map((x,i)=>{const r=x.o[x.pick].ok,c=x.o.find(o=>o.ok).t;return `<div class="rv ${r?"ok":"no"}"><b>${AR(i+1)}. ${esc(x.q)}</b>
    <p>${r?"✓ إجابتك صحيحة":"✗ إجابتك"}: ${esc(x.o[x.pick].t)}</p>${r?"":`<p><b style="display:inline">الصحيح:</b> ${esc(c)}</p>`}<p class="mut">${esc(x.e)}</p></div>`}).join("")}
