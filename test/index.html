@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار صيانة الحاسب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ وواضح مثل ورقة اختبار رسمية في ورشة تدريب
+   IDEA: ورقة إجابة بالفقاعات (OMR) يملؤها المتدرب سؤالًا بعد سؤال
+   PICTURE: صف فقاعات التقدم أعلى البطاقة، وخيارات الإجابة فقاعات بحروف أ ب ج د
+   COLOUR and TYPE: أبيض، أزرق #0a5cff مهيمن، كهرماني للتمييز، أخضر للصحيح، أحمر للخطأ؛ IBM Plex Sans Arabic
+   LAYOUT: عمود واحد هادئ حتى 720px، شريط أزرق كامل العرض في الأعلى */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0e1116);--card:light-dark(#fff,#171b23);--ink:light-dark(#10141c,#eef1f6);--mut:light-dark(#5b6472,#9aa3b2);--line:light-dark(#dfe3ea,#2a303b);--blue:#0a5cff;--blueT:light-dark(#e8efff,#14254a);--amber:#ffb400;--ok:#00a05a;--okT:light-dark(#e3f6ec,#0f2c1f);--bad:#e6261f;--badT:light-dark(#fde8e7,#3a1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 64px}
+header .in{max-width:720px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:19px}header span{opacity:.85;font-size:15px}
+main{max-width:720px;margin:-44px auto 40px;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,32px);box-shadow:0 8px 28px rgba(10,30,80,.08)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;line-height:1.35;margin:0 0 18px;text-wrap:balance}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:15px}
+label.f{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:6px}
+.mod{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.mod input{margin-top:6px;accent-color:var(--blue);width:18px;height:18px}
+.mod:has(input:checked){border-color:var(--blue);background:var(--blueT)}
+.mod b{display:block}.mod small{color:var(--mut);font-size:14px}
+.btn{font:inherit;font-weight:700;font-size:17px;min-height:48px;padding:10px 26px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.err{color:var(--bad);font-size:15px;min-height:1.4em;margin:6px 0 0}
+.rules{margin:16px 0 0;padding:0 18px 0 0;color:var(--mut);font-size:15px}
+.bub{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.bub i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.bub i.d{background:var(--blue);border-color:var(--blue)}.bub i.c{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 35%,transparent)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:15px;margin-bottom:6px}
+.tag{display:inline-block;background:var(--blueT);color:var(--blue);font-weight:600;font-size:14px;padding:2px 10px;border-radius:99px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;cursor:pointer}
+.opt .l{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--mut)}
+.opt.on{border-color:var(--blue);background:var(--blueT)}.opt.on .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.score{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:32px}.ring small{font-size:14px;color:var(--mut)}
+.verdict{font-size:24px;font-weight:700;margin:0}
+.bars{display:grid;gap:10px;margin:8px 0 6px}
+.bar .t{display:flex;justify-content:space-between;font-size:15px}
+.bar .k{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar .k i{display:block;height:100%;background:var(--blue)}
+.copy{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:15px;margin-top:10px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rv{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px}
+.rv.ok{border-color:var(--ok);background:var(--okT)}.rv.no{border-color:var(--bad);background:var(--badT)}
+.rv b{display:block;font-size:16px;margin-bottom:4px}.rv p{margin:4px 0 0}
+.hide{display:none}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header><div class="in"><b>اختبار صيانة الحاسب</b><span>مكونات الحاسب · وحدة التخزين SSD</span></div></header>
+<main><div class="card" id="app">
+  <h1>اختبار صيانة الحاسب</h1>
+  <p class="mut">جارٍ تحميل الاختبار…</p>
+</div></main>
+<script>
+{
+const SEC={d:"الحاسب المكتبي",l:"اللابتوب",s:"وحدة التخزين SSD",x:"السلامة"};
+// a[0] هو الجواب الصحيح دائمًا، وتُخلط الخيارات عند العرض
+const BANK=[
+{s:"d",q:"أي قطعة تنفّذ تعليمات البرامج وتعالج البيانات؟",a:["المعالج CPU","ذاكرة RAM","مزوّد الطاقة PSU","بطاقة الشاشة GPU"],e:"المعالج هو وحدة المعالجة المركزية Central Processing Unit، ويُجري العمليات الحسابية والمنطقية."},
+{s:"d",q:"ما وظيفة ذاكرة RAM؟",a:["تحفظ البرامج والبيانات المفتوحة مؤقتًا وتُمسح عند إطفاء الجهاز","تخزن الملفات ونظام التشغيل بشكل دائم","تحوّل كهرباء المنزل إلى جهود مناسبة للقطع","تنقل حرارة المعالج إلى الخارج"],e:"RAM ذاكرة مؤقتة سريعة، ومحتواها يُمسح عند الإطفاء."},
+{s:"d",q:"ما وظيفة مزوّد الطاقة PSU؟",a:["يحوّل الكهرباء المترددة AC إلى تيار مستمر DC بجهود 12 و5 و3.3 فولت","يخزن الكهرباء ليعمل الجهاز عند انقطاعها","ينظّم سرعة المعالج حسب الحرارة","يوزّع البيانات بين القطع"],e:"مزوّد الطاقة Power Supply Unit يحوّل AC إلى DC بالجهود التي تحتاجها القطع."},
+{s:"d",q:"لا يستجيب الجهاز إطلاقًا عند الضغط على زر التشغيل، ولا يضيء أي مؤشر ولا تدور أي مروحة. ماذا تفحص أولًا؟",a:["مزوّد الطاقة: كابل الكهرباء ومفتاحه الخلفي","ذاكرة RAM","بطاقة الشاشة","القرص الصلب HDD"],e:"غياب أي علامة حياة يشير أولًا إلى الطاقة: الكابل والمفتاح الخلفي ومزوّد الطاقة."},
+{s:"d",q:"صفارات متكررة عند التشغيل ولا تظهر صورة على الشاشة. أي قطعة تفحصها أولًا؟",a:["ذاكرة RAM","مروحة الطرد","المنافذ الأمامية","القرص الصلب HDD"],e:"أعد تركيب شرائح الذاكرة ونظّف أطرافها النحاسية."},
+{s:"d",q:"الجهاز ينطفئ فجأة أثناء البرامج الثقيلة، وحرارة المعالج مرتفعة جدًا. ما السبب الأرجح؟",a:["مشكلة في مبرّد المعالج: غبار أو مروحة متوقفة أو معجون حراري جاف","منافذ SATA غير موصولة","بطارية CMOS فارغة","كابل الشبكة تالف"],e:"افحص الغبار ودوران المروحة والمعجون الحراري، وتأكد أن كابل المروحة في منفذ CPU_FAN."},
+{s:"d",q:"فككت مبرّد المعالج للتنظيف. ماذا تفعل قبل إعادة تركيبه؟",a:["تضع طبقة جديدة رقيقة من المعجون الحراري","تركّبه مباشرة دون معجون","تمسح المعالج بقطعة مبللة بالماء","تضع طبقة سميكة جدًا من المعجون لزيادة التبريد"],e:"عند فك المبرّد توضع طبقة جديدة رقيقة من المعجون الحراري Thermal Paste."},
+{s:"d",q:"أين تُركَّب بطاقة الشاشة في الحاسب المكتبي؟",a:["في شق PCIe x16","في شق الذاكرة DIMM","في منفذ SATA","في شق M.2"],e:"الشق الطويل x16 لبطاقة الشاشة، والشقوق القصيرة x1 لبطاقات أصغر."},
+{s:"d",q:"ما الفرق بين كابل بيانات SATA وكابل طاقة SATA؟",a:["كابل البيانات صغير بـ 7 أطراف، وكابل الطاقة أعرض بـ 15 طرفًا","كابل البيانات بـ 15 طرفًا وكابل الطاقة بـ 7 أطراف","لا فرق، أحدهما يغني عن الآخر","كابل الطاقة يأتي من اللوحة الأم"],e:"لا تخلط بينهما: البيانات 7 أطراف من اللوحة الأم، والطاقة 15 طرفًا من مزوّد الطاقة."},
+{s:"d",q:"صوت طقطقة متكرر من القرص الصلب HDD مع بطء شديد في فتح الملفات. ماذا يعني؟",a:["علامة تلف قريب، فانسخ البيانات فورًا","صوت طبيعي في كل الأقراص","يعني أن الذاكرة ممتلئة","يعني أن مروحة الصندوق متسخة"],e:"الطقطقة المتكررة علامة تلف، ولا تحرّك القرص وهو يعمل."},
+{s:"d",q:"لماذا لا يجوز فتح مزوّد الطاقة PSU؟",a:["فيه مكثفات تحتفظ بشحنة خطرة حتى بعد فصله","لأن الضمان يسقط فقط","لأنه لا يحتوي قطعًا داخلية","لأنه يحتاج برنامجًا خاصًا لفتحه"],e:"المكثفات تحتفظ بشحنة خطرة حتى بعد فصل الكهرباء."},
+{s:"d",q:"ما فائدة مسامير التباعد Standoffs عند تركيب اللوحة الأم؟",a:["تمنع ملامسة اللوحة الأم لجسم الصندوق المعدني","تزيد سرعة المعالج","تثبّت بطاقة الشاشة","تربط مزوّد الطاقة بالصندوق"],e:"تركيب اللوحة دون Standoffs قد يسبب تماسًا كهربائيًا مع جسم الصندوق."},
+{s:"d",q:"الجهاز فيه بطاقة شاشة، والشاشة موصولة بمنفذ HDMI في المنافذ الخلفية للوحة الأم ولا تظهر صورة. ما الحل الأرجح؟",a:["صِل الشاشة بمنافذ بطاقة الشاشة نفسها","استبدل الشاشة","استبدل ذاكرة RAM","أعد تثبيت نظام التشغيل"],e:"منافذ الشاشة في اللوحة الأم تعمل فقط مع الرسوميات المدمجة في المعالج."},
+{s:"d",q:"هل يمكن تركيب ذاكرة DDR4 في شق DDR5؟",a:["لا، شقّاهما مختلفان ولا تركب إحداهما مكان الأخرى","نعم، إذا كانت السعة نفسها","نعم، بعد تحديث BIOS","نعم، لكن بسرعة أقل"],e:"DDR4 وDDR5 مختلفتان في الشق، فلا تُجبر الشريحة أبدًا."},
+{s:"d",q:"منفذ USB في واجهة الجهاز لا يعمل، بينما المنافذ الخلفية تعمل. ماذا تفحص؟",a:["توصيل كابلات اللوحة الأمامية وموصل USB Header على اللوحة الأم","مزوّد الطاقة","المعالج","بطاقة الشاشة"],e:"المنافذ الأمامية تتصل باللوحة الأم بكابلات داخلية، فافحصها حسب دليل اللوحة."},
+{s:"d",q:"ما وظيفة مراوح السحب في مقدمة الصندوق؟",a:["تسحب الهواء البارد من الخارج إلى داخل الصندوق","تطرد الهواء الساخن خارج الصندوق","تبرّد مزوّد الطاقة فقط","تنظّف الغبار من القطع"],e:"السهم المطبوع على جانب المروحة يبيّن اتجاه الهواء."},
+{s:"l",q:"وميض وخطوط على شاشة اللابتوب تتغير كلما حرّكت الغطاء العلوي. ما السبب الأرجح؟",a:["كابل الشاشة أو المفصل","المعالج","ذاكرة RAM","لوحة المفاتيح"],e:"صِل شاشة خارجية لتعرف هل العطل في الشاشة أم في الجهاز."},
+{s:"l",q:"ارتفعت لوحة اللمس في اللابتوب وصار النقر صعبًا فجأة. ماذا تفعل؟",a:["أوقف الشحن والاستخدام فورًا، فقد تكون البطارية منتفخة","حدّث تعريف لوحة اللمس","اضغط عليها بقوة لتعود مكانها","نظّفها بالكحول وتابع العمل"],e:"البطارية المنتفخة خطرة، وتنتفخ غالبًا تحت لوحة اللمس."},
+{s:"l",q:"ما أول خطوة قبل أي عمل داخل اللابتوب بعد فك الغطاء السفلي؟",a:["فصل كابل البطارية الداخلية","فك المعالج","فك الشاشة","تشغيل الجهاز للتأكد من عمله"],e:"افصل كابل البطارية الداخلية قبل لمس أي قطعة."},
+{s:"l",q:"المعالج في أغلب أجهزة اللابتوب الحديثة:",a:["ملحوم على اللوحة الأم ولا يُستبدل منفصلًا","يُركَّب في مقبس ويسهل استبداله","موجود داخل الشاشة","يمكن نقله إلى أي لابتوب آخر"],e:"أهم صيانة له تنظيف التبريد وتجديد المعجون الحراري."},
+{s:"l",q:"كيف تنظّف مروحة اللابتوب بالهواء المضغوط بأمان؟",a:["ثبّت ريش المروحة أولًا ثم انفخ","انفخها وهي تدور بحرية","انفخها والجهاز يعمل","اغسلها بالماء"],e:"دوران المروحة بسرعة عالية من الهواء المضغوط قد يتلف المحمل."},
+{s:"l",q:"انسكب مشروب على لوحة مفاتيح اللابتوب. ما أول ما تفعله؟",a:["افصل الشاحن وأطفئ الجهاز فورًا","استمر في العمل حتى يجف","جفّفه بمجفف شعر وهو يعمل","اقلبه وشغّله لتتأكد"],e:"فصل الكهرباء فورًا يقلل احتمال التماس وتلف اللوحة الأم."},
+{s:"l",q:"كاميرا اللابتوب تعطي صورة سوداء في برنامج الاجتماعات. ماذا تفحص أولًا؟",a:["مفتاح الخصوصية أو غطاء الكاميرا وإعدادات الخصوصية في النظام","اللوحة الأم","الشاشة","البطارية"],e:"ابدأ بالأسباب البسيطة قبل الشك في القطعة."},
+{s:"s",q:"ماذا يعني المصطلح M.2؟",a:["شكل فيزيائي للوحدة ومنفذها، وليس سرعة أو بروتوكولًا","بروتوكول اتصال أسرع من SATA","نوع من ذاكرة RAM","سعة التخزين بالتيرابايت"],e:"M.2 اسم لشكل الشق والقطعة، ووحدة M.2 قد تعمل بـ NVMe أو بـ SATA."},
+{s:"s",q:"ما NVMe؟",a:["بروتوكول اتصال يعمل عادة عبر PCIe وهو أسرع","شكل فيزيائي لوحدة التخزين","اسم آخر لـ SATA","نوع من الأقراص المغناطيسية"],e:"SATA وNVMe ليسا مترادفين؛ NVMe أسرع ويعمل عبر PCIe."},
+{s:"s",q:"ماذا يعني الرقم 2280 على وحدة M.2؟",a:["المقاس: عرض 22 مم وطول 80 مم","السعة 2280 جيجابايت","سرعة القراءة 2280 ميجابايت/ث","عدد دورات الكتابة"],e:"الرقم يصف المقاس: أول رقمين العرض، والباقي الطول بالمليمتر."},
+{s:"s",q:"ركّبت وحدة M.2 تعمل بـ SATA في شق يدعم NVMe فقط، فلم تظهر. ما السبب؟",a:["عدم توافق البروتوكول بين الوحدة والشق","الوحدة تالفة حتمًا","تحتاج كابل طاقة SATA","يجب تركيبها مقلوبة"],e:"قبل الشراء والتركيب تأكد مما يدعمه الشق: NVMe أو SATA أو كلاهما."},
+{s:"s",q:"بأي زاوية تُدخل وحدة M.2 في منفذها؟",a:["بزاوية تقارب 30°","عمودية 90°","مسطحة تمامًا على اللوحة","بزاوية 60° مع الضغط بقوة"],e:"تُدخل بزاوية تقارب 30° ثم تُنزل حتى تلامس نقطة التثبيت."},
+{s:"s",q:"ما الترتيب الصحيح لتركيب وحدة M.2 NVMe؟",a:["حدد المنفذ، حاذِ المفتاح، أدخل بزاوية 30°، أنزل الوحدة، ثبّت المسمار","ثبّت المسمار، أدخل الوحدة، حدد المنفذ، أنزل الوحدة","أدخل الوحدة مسطحة، ثبّت المسمار، حاذِ المفتاح","أنزل الوحدة، أدخلها بزاوية 90°، حدد المنفذ"],e:"الخطوات الخمس: تحديد المنفذ، المحاذاة، الإدخال بزاوية، الإنزال، التثبيت."},
+{s:"s",q:"لم تدخل وحدة M.2 في المنفذ بسهولة. ماذا تفعل؟",a:["تتحقق من الاتجاه وتطابق الفتحة مع مفتاح المنفذ دون إجبار","تضغط بقوة حتى تدخل","تبرد الحواف بمبرد معدني","تجرّب تشغيل الجهاز أولًا"],e:"الوحدة تدخل بسهولة إذا طابقت فتحتها مفتاح المنفذ، والإجبار يكسر المنفذ."},
+{s:"s",q:"كيف تثبّت مسمار وحدة M.2؟",a:["بالمفك المناسب دون إفراط في الشد","بأقصى قوة حتى لا يرتخي","باليد دون مفك","لا حاجة لتثبيته"],e:"الشد الزائد قد يثني الوحدة أو يتلف السن."},
+{s:"s",q:"ما الذي يحتاجه قرص SSD مقاس 2.5 بوصة ليعمل؟",a:["كابل بيانات SATA وكابل طاقة SATA من مزوّد الطاقة","يُركَّب مباشرة على اللوحة الأم دون كابلات","كابل USB فقط","شق PCIe x16"],e:"قرص 2.5 بوصة يحتاج كابلين: بيانات من اللوحة الأم وطاقة من مزوّد الطاقة."},
+{s:"s",q:"ما أهم ميزة لـ SSD مقارنة بالقرص الصلب HDD؟",a:["أسرع بكثير لأنه بلا أجزاء متحركة","سعته دائمًا أكبر","سعره دائمًا أقل","يحتاج تبريدًا بالماء"],e:"SSD يخزن على ذاكرة فلاشية بلا أجزاء متحركة، فهو أسرع وأقل تأثرًا بالصدمات."},
+{s:"s",q:"بعض اللوحات الأم تعطّل عددًا من منافذ SATA عند استخدام شق M.2. ماذا تفعل قبل التركيب؟",a:["تراجع دليل اللوحة الأم","تستخدم شقًا عشوائيًا","تفصل كل أقراص SATA دائمًا","تحدّث نظام التشغيل"],e:"دليل اللوحة يبيّن أي الشقوق تدعم NVMe وأيها يشارك منافذ SATA."},
+{s:"x",q:"ما أول خطوة قبل فتح الحاسب لتركيب أي قطعة؟",a:["أطفئ الجهاز وافصل كابل الطاقة","افتح الغطاء والجهاز يعمل لتراقب القطع","ارتدِ قفازات صوفية","افصل الشاشة فقط"],e:"العمل والجهاز موصول بالكهرباء خطر عليك وعلى القطع."},
+{s:"x",q:"أين يُثبَّت طرف سوار التفريغ الكهروستاتيكي ESD؟",a:["على الجزء المعدني من هيكل الحاسب","على اللوحة الأم","على المعالج","لا يحتاج تثبيتًا"],e:"تثبيته على الهيكل يفرغ الشحنة الساكنة من جسمك قبل لمس القطع."},
+{s:"x",q:"كيف تمسك المعالج عند تركيبه؟",a:["من الحواف دون لمس نقاط التلامس أو الدبابيس، مع مطابقة علامة المثلث","من نقاط التلامس السفلية","تضغطه بقوة في المقبس","بأي طريقة ما دام الجهاز مطفأ"],e:"طابق علامة المثلث مع المقبس، ولا تلمس الدبابيس."}
+];
+const SETS={
+ full:{t:"اختبار شامل",d:"مكونات الحاسب المكتبي واللابتوب ووحدة SSD والسلامة",n:20,mix:{d:7,l:4,s:6,x:3}},
+ parts:{t:"مكونات الحاسب",d:"الحاسب المكتبي واللابتوب والسلامة",n:15,mix:{d:8,l:5,x:2}},
+ ssd:{t:"وحدة التخزين SSD",d:"M.2 وNVMe وSATA وخطوات التركيب والسلامة",n:12,mix:{s:10,x:2}}
+};
+const PASS=70,L="أبجد";
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById("app");
+let st=null,name="",set=(location.hash.slice(1) in SETS)?location.hash.slice(1):"full";
+try{name=localStorage.getItem("tt-name")||""}catch(e){}
+
+function start(){
+  app.innerHTML=`<h1>اختبار صيانة الحاسب</h1>
+  <p class="mut">اكتب اسمك واختر الاختبار، ثم أجب عن الأسئلة. تظهر درجتك والإجابات الصحيحة في النهاية.</p>
+  <form id="f" novalidate>
+   <label class="f" for="nm">اسم المتدرب</label>
+   <input type="text" id="nm" autocomplete="name" value="${esc(name)}" placeholder="الاسم الثلاثي">
+   <label class="f" for="gp">الرقم التدريبي أو الشعبة <span class="mut">(اختياري)</span></label>
+   <input type="text" id="gp" inputmode="text">
+   <label class="f">الاختبار</label>
+   <div class="mods">${Object.entries(SETS).map(([k,v])=>`<label class="mod"><input type="radio" name="set" value="${k}" ${k===set?"checked":""}><span><b>${v.t}</b><small>${AR(v.n)} سؤالًا · ${v.d}</small></span></label>`).join("")}</div>
+   <p class="err" id="er"></p>
+   <div class="row"><button class="btn" type="submit">ابدأ الاختبار</button></div>
+   <ul class="rules"><li>سؤال واحد في كل شاشة، ويمكنك الرجوع للسؤال السابق قبل التسليم.</li><li>درجة النجاح ${AR(PASS)}٪.</li><li>الأسئلة والخيارات تتغير ترتيبها في كل محاولة.</li></ul>
+  </form>`;
+  document.getElementById("f").addEventListener("submit",e=>{
+    e.preventDefault();
+    const nm=document.getElementById("nm").value.trim();
+    if(nm.length<3){document.getElementById("er").textContent="اكتب اسمك أولًا (ثلاثة أحرف على الأقل).";document.getElementById("nm").focus();return}
+    name=nm;try{localStorage.setItem("tt-name",nm)}catch(e){}
+    set=document.querySelector("input[name=set]:checked").value;
+    const S=SETS[set];let qs=[];
+    for(const [k,n] of Object.entries(S.mix))qs=qs.concat(shuf(BANK.filter(b=>b.s===k)).slice(0,n));
+    qs=shuf(qs).map(b=>{const o=shuf(b.a.map((t,i)=>({t,ok:i===0})));return{...b,o,pick:null}});
+    st={qs,i:0,gp:document.getElementById("gp").value.trim(),t0:Date.now()};
+    q();
+  });
+}
+
+function q(){
+  const Q=st.qs[st.i],n=st.qs.length,last=st.i===n-1;
+  app.innerHTML=`<div class="bub" aria-hidden="true">${st.qs.map((x,i)=>`<i class="${x.pick!==null?"d":""} ${i===st.i?"c":""}"></i>`).join("")}</div>
+  <div class="meta"><span>السؤال ${AR(st.i+1)} من ${AR(n)}</span><span class="tag">${SEC[Q.s]}</span></div>
+  <h2 id="qh">${esc(Q.q)}</h2>
+  <div class="opts" role="radiogroup" aria-labelledby="qh">${Q.o.map((o,i)=>`<button type="button" class="opt ${Q.pick===i?"on":""}" role="radio" aria-checked="${Q.pick===i}" data-i="${i}"><span class="l">${L[i]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
+  <p class="err" id="er"></p>
+  <div class="row"><button class="btn" type="button" id="nx" ${Q.pick===null?"disabled":""}>${last?"سلّم الإجابات":"التالي"}</button>${st.i>0?`<button class="btn ghost" type="button" id="pv">السابق</button>`:""}</div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{Q.pick=+b.dataset.i;q()}));
+  document.getElementById("nx").addEventListener("click",()=>{
+    if(Q.pick===null)return;
+    if(!last){st.i++;q();window.scrollTo({top:0});return}
+    const miss=st.qs.findIndex(x=>x.pick===null);
+    if(miss>=0){st.i=miss;q();return}
+    result();
+  });
+  const pv=document.getElementById("pv");if(pv)pv.addEventListener("click",()=>{st.i--;q()});
+}
+
+function result(){
+  const qs=st.qs,n=qs.length,ok=qs.filter(x=>x.o[x.pick].ok).length,p=Math.round(ok/n*100),pass=p>=PASS;
+  const mins=Math.max(1,Math.round((Date.now()-st.t0)/60000));
+  const by={};qs.forEach(x=>{by[x.s]=by[x.s]||[0,0];by[x.s][1]++;if(x.o[x.pick].ok)by[x.s][0]++});
+  const d=new Date(),date=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  const txt=`نتيجة اختبار صيانة الحاسب
+المتدرب: ${name}${st.gp?`\nالرقم/الشعبة: ${st.gp}`:""}
+الاختبار: ${SETS[set].t}
+الدرجة: ${ok} من ${n} (${p}%) - ${pass?"ناجح":"لم يجتز"}
+${Object.entries(by).map(([k,[a,b]])=>`${SEC[k]}: ${a}/${b}`).join(" | ")}
+المدة: ${mins} دقيقة · التاريخ: ${date}`;
+  app.innerHTML=`<h1>نتيجتك يا ${esc(name)}</h1>
+  <div class="score"><div class="ring" style="--p:${p};--c:${pass?"var(--ok)":"var(--bad)"}"><div><span><b>${AR(p)}٪</b><br><small>${AR(ok)} من ${AR(n)}</small></span></div></div>
+  <div><p class="verdict" style="color:${pass?"var(--ok)":"var(--bad)"}">${pass?"ناجح، أحسنت":"لم تجتز هذه المرة"}</p><p class="mut">${esc(SETS[set].t)} · ${AR(mins)} دقيقة · درجة النجاح ${AR(PASS)}٪</p></div></div>
+  <div class="bars">${Object.entries(by).map(([k,[a,b]])=>`<div class="bar"><div class="t"><span>${SEC[k]}</span><span>${AR(a)} من ${AR(b)}</span></div><div class="k"><i style="width:${a/b*100}%"></i></div></div>`).join("")}</div>
+  <p style="margin-top:18px"><b>أرسل نتيجتك للمدرب:</b> اضغط «انسخ النتيجة» ثم الصقها في رسالة، أو التقط صورة للشاشة.</p>
+  <div class="copy" id="cp">${esc(txt)}</div>
+  <div class="row"><button class="btn" type="button" id="cb">انسخ النتيجة</button><button class="btn ghost" type="button" id="ag">محاولة جديدة</button><span class="mut" id="cm" aria-live="polite"></span></div>
+  <details ${pass?"":"open"}><summary>راجع إجاباتك (${AR(n-ok)} خطأ)</summary>
+  ${qs.map((x,i)=>{const r=x.o[x.pick].ok,c=x.o.find(o=>o.ok).t;return `<div class="rv ${r?"ok":"no"}"><b>${AR(i+1)}. ${esc(x.q)}</b>
+   <p>${r?"✓ إجابتك صحيحة":"✗ إجابتك"}: ${esc(x.o[x.pick].t)}</p>${r?"":`<p><b style="display:inline">الصحيح:</b> ${esc(c)}</p>`}<p class="mut">${esc(x.e)}</p></div>`}).join("")}
+  </details>`;
+  window.scrollTo({top:0});
+  document.getElementById("cb").addEventListener("click",async()=>{
+    const m=document.getElementById("cm");
+    try{await navigator.clipboard.writeText(txt);m.textContent="نُسخت النتيجة."}
+    catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("cp"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="النص محدّد الآن، انسخه يدويًا."}
+  });
+  document.getElementById("ag").addEventListener("click",()=>{st=null;start()});
+}
+window.addEventListener("hashchange",()=>{if(!st&&location.hash.slice(1) in SETS){set=location.hash.slice(1);start()}});
+start();
+}
+</script>
+<a href="../" style="position:fixed;bottom:14px;left:14px;z-index:9999;background:#1268e8;color:#fff;text-decoration:none;font:bold 14px Tahoma,Arial,sans-serif;padding:9px 14px;border-radius:12px;box-shadow:0 4px 14px #0003">🏠 الرئيسية</a></body>
+</html>

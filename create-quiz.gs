@@ -3,7 +3,7 @@
  * طريقة الاستخدام: افتح script.google.com ← مشروع جديد ← الصق هذا الكود ← اضغط تشغيل (Run) على الدالة createQuiz
  * ووافق على الصلاحيات. بعد التشغيل اضغط «سجل التنفيذ» (Execution log) لترى رابط النموذج ورابط التعديل.
  */
-const IMG_BASE = 'https://aassiry13-crypto.github.io/ac-/img/';
+const IMG_BASE = 'https://aassiry13-crypto.github.io/ac-/journey/img/';
 const QUESTIONS = [
  [
   "board",
